@@ -24,6 +24,7 @@
   const state = { client:null, user:null, messages:[], loading:false, sending:false, composeOpen:true, error:"", note:"", unread:0, realtimeChannel:null };
   const lastReadKey = () => "partner-inbox-last-read-" + (state.user?.id || "guest");
   let initialized = false;
+  let loadRequestId = 0;
 
   function styles() {
     if (document.getElementById("partnerInboxStyles")) return;
@@ -240,6 +241,7 @@
   async function loadMessages(markRead = false) {
     const client = getClient();
     if (!client || !state.user) return;
+    const requestId = ++loadRequestId;
     state.loading = true;
     try {
       const { data, error } = await client.from("partner_messages")
@@ -247,7 +249,10 @@
         .eq("pair_id", PAIR_ID)
         .order("created_at", { ascending:true });
       if (error) throw error;
-      state.messages = data || [];
+      if (requestId !== loadRequestId) return;
+      const byId = new Map(state.messages.map(message => [message.id, message]));
+      for (const message of (data || [])) byId.set(message.id, message);
+      state.messages = [...byId.values()].sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
       const lastRead = localStorage.getItem(lastReadKey()) || "1970-01-01T00:00:00.000Z";
       state.unread = state.messages.filter(m => m.sender_id !== state.user.id && new Date(m.created_at) > new Date(lastRead)).length;
       if (markRead) {
@@ -256,13 +261,15 @@
         state.unread = 0;
       }
       state.error = "";
-      renderConversation();
     } catch (e) {
+      if (requestId !== loadRequestId) return;
       state.error = e?.message || "Could not load messages.";
-      renderConversation();
     } finally {
-      state.loading = false;
-      updateTileBadge();
+      if (requestId === loadRequestId) {
+        state.loading = false;
+        updateTileBadge();
+        renderConversation();
+      }
     }
   }
 
