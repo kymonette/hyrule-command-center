@@ -22,13 +22,13 @@ function stevenOccurrenceStatus(){
  });
  // Each new occurrence resets the six-month inactivity clock. Only the
  // latest clock may clear one oldest active occurrence.
- records.forEach((o,index)=>events.push({date:stevenDateShift(o.date,6),type:'grace',index}));
+ records.forEach(o=>events.push({date:stevenDateShift(o.date,6),type:'grace',index:o._i}));
  events.sort((x,y)=>x.date.localeCompare(y.date)||(x.type==='add'?-1:x.type==='annual'?1:0));
  events.forEach(e=>{
   if(e.date>today())return;
   if(e.type==='add'){active.push(e.o);latestAdd=e.o._i}
   else if(e.type==='annual'){active=active.filter(x=>x._i!==e.o._i)}
-  else if(e.index===records.findIndex(x=>x._i===latestAdd)){
+  else if(e.index===latestAdd){
    const oldest=active.slice().sort((x,y)=>x.date.localeCompare(y.date)||x._i-y._i)[0];
    if(oldest&&!cleared.has(oldest._i)){cleared.add(oldest._i);active=active.filter(x=>x._i!==oldest._i)}
   }
