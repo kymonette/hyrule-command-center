@@ -1,5 +1,5 @@
-const CACHE = "hyrule-command-center-v95";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./hyrule.js?v=53", "./app.js?v=67", "./partner-inbox.js?v=20", "./notifications.js?v=5"];
+const CACHE = "hyrule-command-center-v96";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./hyrule.js?v=53", "./app.js?v=68", "./partner-inbox.js?v=20", "./notifications.js?v=5"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
