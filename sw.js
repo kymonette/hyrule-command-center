@@ -1,4 +1,4 @@
-const CACHE = "hyrule-command-center-v94";
+const CACHE = "hyrule-command-center-v95";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./hyrule.js?v=53", "./app.js?v=66", "./partner-inbox.js?v=19", "./notifications.js?v=5"];
 
 self.addEventListener("install", event => {
