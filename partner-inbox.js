@@ -244,14 +244,25 @@
     const requestId = ++loadRequestId;
     state.loading = true;
     try {
-      const { data, error } = await client.from("partner_messages")
-        .select("id,pair_id,sender_id,body,message_type,created_at")
-        .eq("pair_id", PAIR_ID)
-        .order("created_at", { ascending:true });
-      if (error) throw error;
+      // PostgREST may cap a single response (commonly at 1,000 rows).
+      // Page through the complete shared conversation so older messages
+      // cannot silently disappear once the thread grows.
+      const PAGE_SIZE = 250;
+      const data = [];
+      for (let from = 0; ; from += PAGE_SIZE) {
+        const { data: page, error } = await client.from("partner_messages")
+          .select("id,pair_id,sender_id,body,message_type,created_at")
+          .eq("pair_id", PAIR_ID)
+          .order("created_at", { ascending:true })
+          .order("id", { ascending:true })
+          .range(from, from + PAGE_SIZE - 1);
+        if (error) throw error;
+        data.push(...(page || []));
+        if (!page || page.length < PAGE_SIZE) break;
+      }
       if (requestId !== loadRequestId) return;
       const byId = new Map(state.messages.map(message => [message.id, message]));
-      for (const message of (data || [])) byId.set(message.id, message);
+      for (const message of data) byId.set(message.id, message);
       state.messages = [...byId.values()].sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
       const lastRead = localStorage.getItem(lastReadKey()) || "1970-01-01T00:00:00.000Z";
       state.unread = state.messages.filter(m => m.sender_id !== state.user.id && new Date(m.created_at) > new Date(lastRead)).length;
