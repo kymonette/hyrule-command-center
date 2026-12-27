@@ -26,7 +26,7 @@
   }
   function rollover(){
     const now=currentYear(),meta=db.yearlyMeta||(db.yearlyMeta={});db.yearlyReports??={};
-    if(!meta.activeYear)meta.activeYear=now;
+    if(!meta.activeYear){const previous=summary(now-1);const hasPrior=Object.entries(previous).some(([k,v])=>k!=='year'&&k!=='createdAt'&&typeof v==='number'&&v!==0);if(now>2026&&hasPrior)archive(now-1);meta.activeYear=now;save();}
     if(now>+meta.activeYear){for(let y=+meta.activeYear;y<now;y++)archive(y);meta.activeYear=now;meta.lastRollover=now+'-01-01';save();}
   }
   let selected=currentYear();
@@ -42,7 +42,7 @@
   const oldRender=window.render;
   window.render=function(){if(page==='yearbook'){document.getElementById('view').innerHTML=report(selected);document.getElementById('view').className='';return;}oldRender();if(page==='home'){const view=document.getElementById('view');if(view&&!view.querySelector('[data-id="yearbook"]')){const grid=view.querySelector('.modulegrid');if(grid){const tile=document.createElement('button');tile.className='module hyrule-module';tile.dataset.id='yearbook';tile.innerHTML='<i>📜</i><b>HERO’S CHRONICLE</b><small>ANNUAL REVIEW</small>';tile.onclick=()=>window.go('yearbook');grid.appendChild(tile);}}}};
   const oldGo=window.go;
-  window.go=function(target){if(target==='yearbook'){page='yearbook';selected=currentYear();document.getElementById('title').textContent='HERO’S CHRONICLE';window.render();return;}return oldGo(target);};
+  window.go=function(target){if(target==='yearbook'){page='yearbook';selected=(new Date().getMonth()===0&&db.yearlyReports?.[currentYear()-1])?currentYear()-1:currentYear();document.getElementById('title').textContent='HERO’S CHRONICLE';window.render();return;}return oldGo(target);};
   rollover();
   if(page==='home')window.render();
 })();
