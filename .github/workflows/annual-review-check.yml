@@ -1,0 +1,23 @@
+name: Hyrule annual review syntax check
+
+on:
+  push:
+    branches:
+      - year-end-wrap-2026
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check planner scripts
+        run: |
+          node --check app.js
+          node --check hyrule.js
+          node --check chronicle.js
